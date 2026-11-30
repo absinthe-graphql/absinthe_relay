@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.6.0...v1.7.0) (2026-11-30)
+
+
+### Features
+
+* require Elixir 1.17 or later (drops support for Elixir 1.15 and 1.16 ([#222](https://github.com/absinthe-graphql/absinthe_relay/issues/222)) ([77ee1da](https://github.com/absinthe-graphql/absinthe_relay/commit/77ee1da0ad88c857feba7a8e50a085595b3aa9a7))
+
 ## [1.6.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.5.2...v1.6.0) (2025-11-06)
 
 ### Miscellaneous Chores
