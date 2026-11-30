@@ -8,16 +8,14 @@ defmodule AbsintheRelay.Mixfile do
     [
       app: :absinthe_relay,
       version: @version,
-      elixir: "~> 1.15",
+      elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
+      elixirc_options: [no_warn_undefined: [:ecto]],
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       package: package(),
       docs: docs(),
-      deps: deps(),
-      xref: [
-        exclude: [:ecto]
-      ]
+      deps: deps()
     ]
   end
 
