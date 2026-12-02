@@ -65,6 +65,9 @@ defmodule Absinthe.Relay.Connection.Notation do
       }
     end
 
+    # Safe: only called from the connection macros while a schema compiles, with
+    # identifiers from the schema source, never from client input.
+    # sobelow_skip ["DOS.BinToAtom"]
     defp ident(base, category) do
       :"#{base}_#{category}"
     end

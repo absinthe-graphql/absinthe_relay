@@ -114,6 +114,9 @@ defmodule Absinthe.Relay.Schema.Notation do
   end
 
   @doc false
+  # Safe: only called from the payload and mutation macros while a schema
+  # compiles, with identifiers from the schema source, never from client input.
+  # sobelow_skip ["DOS.BinToAtom"]
   def ident(base_identifier, category) do
     :"#{base_identifier}_#{category}"
   end
