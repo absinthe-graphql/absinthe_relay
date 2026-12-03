@@ -3,6 +3,10 @@ defmodule Absinthe.Relay.Schema.Notation do
   Used to extend a module where Absinthe types are defined with
   Relay-specific macros and types.
 
+  Accepts a flavor (`use Absinthe.Relay.Schema.Notation, :modern`) or a
+  keyword list with `:flavor` and `:node_id_type`. See `Absinthe.Relay.Schema`
+  for what they do.
+
   See `Absinthe.Relay`.
   """
 
@@ -20,26 +24,67 @@ defmodule Absinthe.Relay.Schema.Notation do
   ]
 
   defmacro __using__(flavor) when flavor in @valid_flavors do
+    warn_deprecated_node_id_type_config(__CALLER__)
     notations(flavor)
   end
 
-  defmacro __using__([]) do
-    [
-      # TODO: Remove warning in v1.5
-      quote do
-        warning = """
-        Defaulting to :classic as the flavor of Relay to target. \
-        Note this defaulting behavior will change to :modern in absinthe_relay v1.5. \
-        To prevent seeing this notice in the meantime, explicitly provide :classic \
-        or :modern as an option when you use Absinthe.Relay.Schema or \
-        Absinthe.Relay.Schema.Notation. See the Absinthe.Relay @moduledoc \
-        for more information. \
-        """
+  defmacro __using__(opts) when is_list(opts) do
+    warn_deprecated_node_id_type_config(__CALLER__)
+    put_node_id_type(__CALLER__, opts)
 
-        IO.warn(warning)
-      end,
-      notations(@default_flavor)
-    ]
+    case Keyword.fetch(opts, :flavor) do
+      {:ok, flavor} when flavor in @valid_flavors ->
+        notations(flavor)
+
+      {:ok, flavor} ->
+        raise ArgumentError,
+              "invalid Relay flavor #{inspect(flavor)}, expected one of #{inspect(@valid_flavors)}"
+
+      :error ->
+        [
+          # TODO: Remove warning in v1.5
+          quote do
+            warning = """
+            Defaulting to :classic as the flavor of Relay to target. \
+            Note this defaulting behavior will change to :modern in absinthe_relay v1.5. \
+            To prevent seeing this notice in the meantime, explicitly provide :classic \
+            or :modern as an option when you use Absinthe.Relay.Schema or \
+            Absinthe.Relay.Schema.Notation. See the Absinthe.Relay @moduledoc \
+            for more information. \
+            """
+
+            IO.warn(warning)
+          end,
+          notations(@default_flavor)
+        ]
+    end
+  end
+
+  # The `node` macros read the ID type while the module compiles, so it's stored
+  # as a module attribute when `use` expands rather than in the generated code.
+  defp put_node_id_type(env, opts) do
+    case Keyword.fetch(opts, :node_id_type) do
+      {:ok, id_type} when is_atom(id_type) and not is_nil(id_type) ->
+        Module.put_attribute(env.module, :absinthe_relay_node_id_type, id_type)
+
+      {:ok, id_type} ->
+        raise ArgumentError,
+              "invalid :node_id_type #{inspect(id_type)}, expected a type identifier like :id or :uuid"
+
+      :error ->
+        :ok
+    end
+  end
+
+  defp warn_deprecated_node_id_type_config(env) do
+    if Application.get_env(Absinthe.Relay, :node_id_type) do
+      IO.warn(
+        "`config Absinthe.Relay, node_id_type: ...` is deprecated. " <>
+          "Pass `node_id_type: ...` to `use Absinthe.Relay.Schema` or " <>
+          "`use Absinthe.Relay.Schema.Notation` instead, then remove the config.",
+        Macro.Env.stacktrace(env)
+      )
+    end
   end
 
   @spec notations(flavor) :: Macro.t()

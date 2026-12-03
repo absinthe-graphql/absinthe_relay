@@ -107,11 +107,15 @@ defmodule Absinthe.Relay.Node do
   end
   ```
 
-  Or you can set it up globally via application config:
+  Or you can set it for every node in a module by passing `:node_id_type` when
+  you `use Absinthe.Relay.Schema` or `Absinthe.Relay.Schema.Notation`:
   ```
-  config Absinthe.Relay,
-    node_id_type: :uuid
+  use Absinthe.Relay.Schema, flavor: :modern, node_id_type: :uuid
   ```
+
+  An `:id_type` given to an individual `node` takes precedence over
+  `:node_id_type`. Configuring this with `config Absinthe.Relay, node_id_type: ...`
+  is deprecated.
 
   The raw, internal value is retrieved using `default_id_fetcher/2` which just
   pattern matches an `:id` field from the resolved object. If you need to
@@ -290,8 +294,8 @@ defmodule Absinthe.Relay.Node do
 
   @non_relay_schema_error "Non Relay schema provided"
   @doc false
-  # Returns an ID Translator from either the schema config, env config.
-  # or a default Base64 implementation.
+  # Returns an ID Translator from the schema's `use` options, the deprecated
+  # `config Absinthe.Relay, MySchema, ...` env config, or a default Base64 implementation.
   def global_id_translator(nil) do
     Absinthe.Relay.Node.IDTranslator.Base64
   end

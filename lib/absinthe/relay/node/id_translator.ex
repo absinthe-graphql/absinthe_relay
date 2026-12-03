@@ -7,9 +7,9 @@ defmodule Absinthe.Relay.Node.IDTranslator do
   An example use case of this module would be a translator that encrypts the 
   global ID.
 
-  To use an ID Translator in your schema there are two methods.
+  To use an ID Translator in your schema, pass it as an option when you
+  `use Absinthe.Relay.Schema`:
 
-  #### Inline Config
   ```
   defmodule MyApp.Schema do
     use Absinthe.Schema
@@ -23,11 +23,8 @@ defmodule Absinthe.Relay.Node.IDTranslator do
   end
   ```
 
-  #### Mix Config
-  ```
-  config Absinthe.Relay, MyApp.Schema,
-    global_id_translator: MyApp.Absinthe.IDTranslator
-  ```
+  Configuring the translator with
+  `config Absinthe.Relay, MyApp.Schema, global_id_translator: ...` is deprecated.
 
   ## Example ID Translator
 
