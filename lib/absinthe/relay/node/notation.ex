@@ -21,48 +21,48 @@ defmodule Absinthe.Relay.Node.Notation do
   """
 
   defmacro node({:interface, meta, [attrs]}, do: block) when is_list(attrs) do
-    do_interface(meta, attrs, block)
+    do_interface(meta, attrs, block, __CALLER__)
   end
 
   defmacro node({:interface, meta, attrs}, do: block) do
-    do_interface(meta, attrs, block)
+    do_interface(meta, attrs, block, __CALLER__)
   end
 
   defmacro node({:field, meta, [attrs]}, do: block) when is_list(attrs) do
-    do_field(meta, attrs, block)
+    do_field(meta, attrs, block, __CALLER__)
   end
 
   defmacro node({:field, meta, attrs}, do: block) do
-    do_field(meta, attrs, block)
+    do_field(meta, attrs, block, __CALLER__)
   end
 
   defmacro node({:object, meta, [identifier, attrs]}, do: block) when is_list(attrs) do
-    do_object(meta, identifier, attrs, block)
+    do_object(meta, identifier, attrs, block, __CALLER__)
   end
 
   defmacro node({:object, meta, [identifier]}, do: block) do
-    do_object(meta, identifier, [], block)
+    do_object(meta, identifier, [], block, __CALLER__)
   end
 
-  defp do_interface(meta, attrs, block) do
+  defp do_interface(meta, attrs, block, env) do
     attrs = attrs || []
-    {id_type, attrs} = Keyword.pop(attrs, :id_type, get_id_type())
+    {id_type, attrs} = Keyword.pop_lazy(attrs, :id_type, fn -> default_id_type(env) end)
 
     block = [interface_body(id_type), block]
     attrs = [:node | [attrs]]
     {:interface, meta, attrs ++ [[do: block]]}
   end
 
-  defp do_field(meta, attrs, block) do
+  defp do_field(meta, attrs, block, env) do
     attrs = attrs || []
-    {id_type, attrs} = Keyword.pop(attrs, :id_type, get_id_type())
+    {id_type, attrs} = Keyword.pop_lazy(attrs, :id_type, fn -> default_id_type(env) end)
 
     {:field, meta, [:node, :node, attrs ++ [do: [field_body(id_type), block]]]}
   end
 
-  defp do_object(meta, identifier, attrs, block) do
+  defp do_object(meta, identifier, attrs, block, env) do
     {id_fetcher, attrs} = Keyword.pop(attrs, :id_fetcher)
-    {id_type, attrs} = Keyword.pop(attrs, :id_type, get_id_type())
+    {id_type, attrs} = Keyword.pop_lazy(attrs, :id_type, fn -> default_id_type(env) end)
 
     block = [
       quote do
@@ -92,9 +92,11 @@ defmodule Absinthe.Relay.Node.Notation do
     node
   end
 
-  defp get_id_type() do
-    Absinthe.Relay
-    |> Application.get_env(:node_id_type, :id)
+  # Precedence: the node's own `:id_type`, then the `:node_id_type` option given
+  # to `use`, then the deprecated `config Absinthe.Relay, node_id_type: ...`.
+  defp default_id_type(env) do
+    Module.get_attribute(env.module, :absinthe_relay_node_id_type) ||
+      Application.get_env(Absinthe.Relay, :node_id_type, :id)
   end
 
   # An id field is automatically configured
