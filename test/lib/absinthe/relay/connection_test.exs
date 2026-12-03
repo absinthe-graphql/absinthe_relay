@@ -1011,4 +1011,86 @@ defmodule Absinthe.Relay.ConnectionTest do
                SchemaWithConnectionInTypeExtension.__absinthe_type__(:person).fields.pets.args
     end
   end
+
+  describe "when declaring a connection field without a block" do
+    defmodule SchemaWithBlocklessConnectionField do
+      use Absinthe.Schema
+      use Absinthe.Relay.Schema, :modern
+
+      @comments [%{id: "1", body: "First!"}, %{id: "2", body: "Second"}]
+
+      node interface do
+        resolve_type fn
+          %{title: _}, _ -> :post
+          %{body: _}, _ -> :comment
+          _, _ -> nil
+        end
+      end
+
+      node object(:comment) do
+        field :body, :string
+      end
+
+      connection(node_type: :comment)
+
+      interface :commentable do
+        connection(field :comments, node_type: :comment)
+
+        resolve_type fn _, _ -> :post end
+      end
+
+      node object(:post) do
+        interface :commentable
+        field :title, :string
+
+        connection field :comments, node_type: :comment do
+          resolve fn args, _ -> Absinthe.Relay.Connection.from_list(@comments, args) end
+        end
+      end
+
+      query do
+        node field do
+          resolve fn _, _ -> {:ok, nil} end
+        end
+
+        field :commentable, :commentable do
+          resolve fn _, _ -> {:ok, %{id: "1", title: "Hello"}} end
+        end
+      end
+    end
+
+    test "it defines the connection field on an interface" do
+      field = SchemaWithBlocklessConnectionField.__absinthe_type__(:commentable).fields.comments
+
+      assert :comment_connection == field.type
+      assert %{after: _, before: _, first: _, last: _} = field.args
+    end
+
+    test "it resolves the connection through the interface" do
+      result =
+        """
+          query {
+            commentable {
+              comments(first: 1) {
+                edges {
+                  node {
+                    body
+                  }
+                }
+              }
+            }
+          }
+        """
+        |> Absinthe.run(SchemaWithBlocklessConnectionField)
+
+      assert {:ok,
+              %{
+                data: %{
+                  "commentable" => %{
+                    "comments" => %{"edges" => [%{"node" => %{"body" => "First!"}}]}
+                  }
+                }
+              }} == result
+    end
+  end
 end

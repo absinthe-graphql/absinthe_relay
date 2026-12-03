@@ -133,6 +133,10 @@ defmodule Absinthe.Relay.Connection.Notation do
     do_connection_definition(naming, attrs, [])
   end
 
+  defmacro connection({:field, _, [identifier, attrs]}) when is_list(attrs) do
+    do_connection_field(identifier, attrs, [])
+  end
+
   defmacro connection(attrs) do
     naming = Naming.from_attrs!(attrs)
     do_connection_definition(naming, attrs, [])
