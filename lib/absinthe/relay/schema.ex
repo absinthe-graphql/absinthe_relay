@@ -5,7 +5,7 @@ defmodule Absinthe.Relay.Schema do
   Accepts a flavor (`use Absinthe.Relay.Schema, :modern`) or a keyword list
   of options:
 
-  - `:flavor` - `:modern` or `:classic`.
+  - `:flavor` - `:modern` or `:classic`. Defaults to `:modern`.
   - `:global_id_translator` - a module implementing
     `Absinthe.Relay.Node.IDTranslator`. Defaults to
     `Absinthe.Relay.Node.IDTranslator.Base64`.

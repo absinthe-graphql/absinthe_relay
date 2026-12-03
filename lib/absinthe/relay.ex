@@ -33,10 +33,9 @@ defmodule Absinthe.Relay do
   end
   ```
 
-  If you do not indicate `:modern` or `:classic`---in v1.4 of this
-  package---the default of `:classic` will be used.  A deprecation
-  notice will be output indicating that this behavior will change in
-  v1.5 (to `:modern`).
+  If you do not indicate `:modern` or `:classic`, `:modern` is used. Before
+  v2.0 the default was `:classic`; pass `:classic` explicitly to keep
+  `clientMutationId` handling in mutations.
 
   See `Absinthe.Relay.Node`, `Absinthe.Relay.Connection`, and
   `Absinthe.Relay.Mutation` for specific macro information.

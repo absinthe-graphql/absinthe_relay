@@ -94,6 +94,45 @@ defmodule Absinthe.Relay.SchemaOptionsTest do
     end
   end
 
+  describe "default flavor" do
+    test "is :modern, with no warning" do
+      warnings =
+        capture_io(:stderr, fn ->
+          Code.compile_string("""
+          defmodule Absinthe.Relay.SchemaOptionsTest.DefaultFlavorSchema do
+            use Absinthe.Schema
+            use Absinthe.Relay.Schema
+
+            query do
+              field :version, :string
+            end
+
+            mutation do
+              payload field :do_thing do
+                input do
+                  field :name, :string
+                end
+
+                output do
+                  field :name, :string
+                end
+
+                resolve fn input, _ -> {:ok, input} end
+              end
+            end
+          end
+          """)
+          |> then(fn [{module, _} | _] -> send(self(), {:schema, module}) end)
+        end)
+
+      assert warnings == ""
+      assert_received {:schema, schema}
+
+      refute Map.has_key?(schema.__absinthe_type__(:do_thing_input).fields, :client_mutation_id)
+      refute Map.has_key?(schema.__absinthe_type__(:do_thing_payload).fields, :client_mutation_id)
+    end
+  end
+
   describe "invalid options" do
     test "raises for an unknown flavor" do
       assert_raise ArgumentError, ~r/invalid Relay flavor :modren/, fn ->
