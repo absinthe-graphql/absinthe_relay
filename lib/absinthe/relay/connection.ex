@@ -530,7 +530,16 @@ defmodule Absinthe.Relay.Connection do
   The direction and desired number of records in the pagination arguments.
   """
   @spec limit(args :: Options.t()) :: {:ok, pagination_direction, limit} | {:error, any}
+  def limit(%{first: first}) when is_integer(first) and first < 0 do
+    {:error, "`:first` must not be negative"}
+  end
+
   def limit(%{first: first}) when not is_nil(first), do: {:ok, :forward, first}
+
+  def limit(%{last: last}) when is_integer(last) and last < 0 do
+    {:error, "`:last` must not be negative"}
+  end
+
   def limit(%{last: last}) when not is_nil(last), do: {:ok, :backward, last}
   def limit(_), do: {:error, "You must either supply `:first` or `:last`"}
 
