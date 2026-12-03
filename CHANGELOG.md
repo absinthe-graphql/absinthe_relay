@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.7.0...v1.8.0) (2026-12-03)
+
+
+### Features
+
+* add `node_id_type` option and deprecate `config Absinthe.Relay` ([#229](https://github.com/absinthe-graphql/absinthe_relay/issues/229)) ([d84facc](https://github.com/absinthe-graphql/absinthe_relay/commit/d84facce6e7b71f3f4de1f8ba95c49b043e34e8d)), closes [#187](https://github.com/absinthe-graphql/absinthe_relay/issues/187)
+
+
+### Bug Fixes
+
+* allow `connection field` without a `do` block, e.g. on interfaces ([#227](https://github.com/absinthe-graphql/absinthe_relay/issues/227)) ([7c4e26c](https://github.com/absinthe-graphql/absinthe_relay/commit/7c4e26c74d9deca885993ef70215bef0169479e5)), closes [#40](https://github.com/absinthe-graphql/absinthe_relay/issues/40)
+* correct find_schema_root!/2 spec return type ([#221](https://github.com/absinthe-graphql/absinthe_relay/issues/221)) ([16d304a](https://github.com/absinthe-graphql/absinthe_relay/commit/16d304aeb7ed68a504ec4bb0d85af33ff8938d03))
+* pass through resolved resolutions in global_id_resolver/2 ([#219](https://github.com/absinthe-graphql/absinthe_relay/issues/219)) ([be0fa1d](https://github.com/absinthe-graphql/absinthe_relay/commit/be0fa1df6a05a74a57e5518b55dce910db7a7264))
+* quotes around dynamic values in error messages ([#142](https://github.com/absinthe-graphql/absinthe_relay/issues/142)) ([#144](https://github.com/absinthe-graphql/absinthe_relay/issues/144)) ([42d6b78](https://github.com/absinthe-graphql/absinthe_relay/commit/42d6b78ec20aebac2fd5b3113a2909da7496459e))
+* return an error for negative `first` or `last` ([#230](https://github.com/absinthe-graphql/absinthe_relay/issues/230)) ([be713ca](https://github.com/absinthe-graphql/absinthe_relay/commit/be713cac10baa8eb0005b8777041951f74b893aa)), closes [#210](https://github.com/absinthe-graphql/absinthe_relay/issues/210)
+
 ## [1.7.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.6.0...v1.7.0) (2026-11-30)
 
 
