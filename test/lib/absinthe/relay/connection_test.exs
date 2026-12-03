@@ -859,6 +859,30 @@ defmodule Absinthe.Relay.ConnectionTest do
     end
   end
 
+  describe "negative :first or :last" do
+    for {arg, value} <- [first: -1, first: -2, last: -1, last: -2] do
+      @args %{arg => value}
+      @error {:error, "`:#{arg}` must not be negative"}
+
+      test "is rejected by limit/1 for #{arg}: #{value}" do
+        assert Connection.limit(@args) == @error
+      end
+
+      test "is rejected by from_list/2 for #{arg}: #{value}" do
+        assert Connection.from_list([%{id: 1}, %{id: 2}], @args) == @error
+      end
+
+      test "is rejected by offset_and_limit_for_query/2 for #{arg}: #{value}" do
+        assert Connection.offset_and_limit_for_query(@args, count: 2) == @error
+      end
+    end
+
+    test "allows zero" do
+      assert Connection.limit(%{first: 0}) == {:ok, :forward, 0}
+      assert Connection.limit(%{last: 0}) == {:ok, :backward, 0}
+    end
+  end
+
   describe ".offset_and_limit_for_query/2" do
     test "with a cursor" do
       assert Connection.offset_and_limit_for_query(%{first: 10, before: @offset_cursor_1}, []) ==
