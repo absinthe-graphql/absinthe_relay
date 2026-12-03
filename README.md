@@ -18,7 +18,7 @@ Install from [Hex.pm](https://hex.pm/packages/absinthe_relay):
 ```elixir
 def deps do
   [
-    {:absinthe_relay, "~> 1.5.0"}
+    {:absinthe_relay, "~> 2.0"}
   ]
 end
 ```
@@ -69,8 +69,8 @@ defmodule Schema do
 end
 ```
 
-Note that if you do not provide a flavor option, it will choose the default of `:classic`, but warn you
-that this behavior will change to `:modern` in absinthe_relay v1.5.
+If you do not provide a flavor, `:modern` is used. Before v2.0 the default was `:classic`; pass `:classic`
+explicitly to keep `clientMutationId` handling in mutations.
 
 
 See the documentation for [Absinthe.Relay.Node](https://hexdocs.pm/absinthe_relay/Absinthe.Relay.Node.html),

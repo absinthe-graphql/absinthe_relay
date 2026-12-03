@@ -15,8 +15,7 @@ defmodule Absinthe.Relay.Schema.Notation do
 
   @valid_flavors [:classic, :modern]
 
-  # TODO: Change to `:modern` in v1.5
-  @default_flavor :classic
+  @default_flavor :modern
 
   @flavor_namespaces [
     modern: Modern,
@@ -41,22 +40,7 @@ defmodule Absinthe.Relay.Schema.Notation do
               "invalid Relay flavor #{inspect(flavor)}, expected one of #{inspect(@valid_flavors)}"
 
       :error ->
-        [
-          # TODO: Remove warning in v1.5
-          quote do
-            warning = """
-            Defaulting to :classic as the flavor of Relay to target. \
-            Note this defaulting behavior will change to :modern in absinthe_relay v1.5. \
-            To prevent seeing this notice in the meantime, explicitly provide :classic \
-            or :modern as an option when you use Absinthe.Relay.Schema or \
-            Absinthe.Relay.Schema.Notation. See the Absinthe.Relay @moduledoc \
-            for more information. \
-            """
-
-            IO.warn(warning)
-          end,
-          notations(@default_flavor)
-        ]
+        notations(@default_flavor)
     end
   end
 
