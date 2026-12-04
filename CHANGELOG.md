@@ -14,6 +14,7 @@
 
 ### Bug Fixes
 
+* reject negative and oversized connection cursors ([GHSA-f9m8-28f8-944j](https://github.com/absinthe-graphql/absinthe_relay/security/advisories/GHSA-f9m8-28f8-944j)) ([d1c9fbd](https://github.com/absinthe-graphql/absinthe_relay/commit/d1c9fbd4d5c4456c0eddd3dddf057f11c498f901))
 * update yaml_elixir to address CVE ([070a741](https://github.com/absinthe-graphql/absinthe_relay/commit/070a7415b220f956ad112230ddcfdd002f330d23))
 
 ## [1.8.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.7.0...v1.8.0) (2026-12-03)
