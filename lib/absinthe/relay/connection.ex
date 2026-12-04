@@ -268,6 +268,9 @@ defmodule Absinthe.Relay.Connection do
   require Logger
 
   @cursor_prefix "arrayconnection:"
+  # Cursors issued by `offset_to_cursor/1` are far shorter than this; the bound
+  # keeps arbitrarily large integers from being parsed out of client input.
+  @max_cursor_bytes 64
 
   @type t :: %{
           edges: [edge],
@@ -554,7 +557,7 @@ defmodule Absinthe.Relay.Connection do
   @spec offset(args :: Options.t()) :: {:ok, offset | nil} | {:error, any}
   def offset(%{after: cursor}) when not is_nil(cursor) do
     with {:ok, offset} <- cursor_to_offset(cursor) do
-      {:ok, offset + 1}
+      {:ok, max(offset + 1, 0)}
     else
       {:error, _} ->
         {:error, "Invalid cursor provided as `after` argument"}
@@ -624,14 +627,21 @@ defmodule Absinthe.Relay.Connection do
 
   @doc """
   Rederives the offset from the cursor string.
+
+  Only cursors that encode a non-negative offset, as produced by
+  `offset_to_cursor/1`, are accepted. Cursors longer than
+  #{@max_cursor_bytes} bytes are rejected without being decoded.
   """
-  @spec cursor_to_offset(binary) :: {:ok, integer} | {:error, any}
-  def cursor_to_offset(cursor) do
+  @spec cursor_to_offset(binary) :: {:ok, non_neg_integer} | {:error, any}
+  def cursor_to_offset(cursor)
+      when is_binary(cursor) and byte_size(cursor) <= @max_cursor_bytes do
     with {:ok, @cursor_prefix <> raw} <- Base.decode64(cursor),
-         {parsed, _} <- Integer.parse(raw) do
+         {parsed, ""} when parsed >= 0 <- Integer.parse(raw) do
       {:ok, parsed}
     else
       _ -> {:error, "Invalid cursor"}
     end
   end
+
+  def cursor_to_offset(_cursor), do: {:error, "Invalid cursor"}
 end

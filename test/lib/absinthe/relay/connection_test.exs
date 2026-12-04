@@ -936,6 +936,43 @@ defmodule Absinthe.Relay.ConnectionTest do
     end
   end
 
+  describe ".cursor_to_offset/1" do
+    test "round-trips offsets produced by offset_to_cursor/1" do
+      for offset <- [0, 1, 5, 9_223_372_036_854_775_807] do
+        assert offset |> Connection.offset_to_cursor() |> Connection.cursor_to_offset() ==
+                 {:ok, offset}
+      end
+    end
+
+    test "rejects negative offsets" do
+      assert Connection.cursor_to_offset(Base.encode64("arrayconnection:-1")) ==
+               {:error, "Invalid cursor"}
+    end
+
+    test "rejects trailing data after the offset" do
+      assert Connection.cursor_to_offset(Base.encode64("arrayconnection:5abc")) ==
+               {:error, "Invalid cursor"}
+    end
+
+    test "rejects oversized cursors" do
+      cursor = Base.encode64("arrayconnection:" <> String.duplicate("9", 100))
+      assert Connection.cursor_to_offset(cursor) == {:error, "Invalid cursor"}
+    end
+
+    test "rejects non-binary cursors" do
+      assert Connection.cursor_to_offset(5) == {:error, "Invalid cursor"}
+    end
+  end
+
+  describe ".from_list/3 with a huge negative `after` cursor" do
+    test "returns an error without building cursors" do
+      cursor = Base.encode64("arrayconnection:-" <> String.duplicate("9", 100_000))
+
+      assert Connection.from_list(Enum.to_list(1..10), %{first: 10, after: cursor}, max: 10) ==
+               {:error, "Invalid cursor provided as `after` argument"}
+    end
+  end
+
   describe "defaults work" do
     test "no custom edge still produces an edge" do
       assert StarWars.Schema.__absinthe_type__(:ship_edge)
