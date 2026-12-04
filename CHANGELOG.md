@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.8.0...v2.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* schemas that don't pass a flavor now get :modern. Pass :classic explicitly to keep clientMutationId handling in mutations.
+
+### Features
+
+* default to the :modern Relay flavor ([#231](https://github.com/absinthe-graphql/absinthe_relay/issues/231)) ([ef85db5](https://github.com/absinthe-graphql/absinthe_relay/commit/ef85db570513f21cc03eee45a943242020d22e64))
+
+
+### Bug Fixes
+
+* reject negative and oversized connection cursors ([GHSA-f9m8-28f8-944j](https://github.com/absinthe-graphql/absinthe_relay/security/advisories/GHSA-f9m8-28f8-944j)) ([d1c9fbd](https://github.com/absinthe-graphql/absinthe_relay/commit/d1c9fbd4d5c4456c0eddd3dddf057f11c498f901))
+* update yaml_elixir to address CVE ([070a741](https://github.com/absinthe-graphql/absinthe_relay/commit/070a7415b220f956ad112230ddcfdd002f330d23))
+
 ## [1.8.0](https://github.com/absinthe-graphql/absinthe_relay/compare/v1.7.0...v1.8.0) (2026-12-03)
 
 
